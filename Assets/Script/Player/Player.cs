@@ -41,7 +41,10 @@ public class Player : Entity
     public float dashSpeed = 20;
     public float dashCooldown = 1f;
     public float lastDashTime { get; private set; }
+<<<<<<< HEAD
     public bool hasDashedInAir { get; set; }
+=======
+>>>>>>> 9ae53d3e43262b52c73f1c055ed979fa1d2f01e0
     public Vector2 moveInput { get; private set; }
 
     [Header("Defensive details")]

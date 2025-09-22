@@ -2,7 +2,12 @@ using UnityEngine;
 
 public class Player_BaldoState : PlayerState
 {
+<<<<<<< HEAD
     private int baldoDir; 
+=======
+    private int baldoDir;
+    private float stateTimer; 
+>>>>>>> 9ae53d3e43262b52c73f1c055ed979fa1d2f01e0
 
     public Player_BaldoState(Player player, StateMachine statemachine, string animBoolName) : base(player, statemachine, animBoolName)
     {
