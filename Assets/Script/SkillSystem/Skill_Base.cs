@@ -23,6 +23,11 @@ public class Skill_Base : MonoBehaviour
     }
 
 
+    public float GetCooldownTimer()
+    {
+        return Mathf.Max(0, lastTimeUsed + cooldown - Time.time);
+    }
+
     private bool OnCooldown() => Time.time < lastTimeUsed + cooldown;
     public void SetSkillOnCooldown() => lastTimeUsed = Time.time;
     public void ResetCooldownBy(float cooldownReudction) => lastTimeUsed = lastTimeUsed + cooldownReudction;

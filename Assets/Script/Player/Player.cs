@@ -7,18 +7,15 @@ public class Player : Entity
     public Player_SkillManager skillManager { get; private set; }
 
     #region State Variables
-
     public Player_IdleState idleState { get; private set; }
     public Player_MoveState moveState { get; private set; }
     public Player_JumpState jumpState { get; private set; }
     public Player_FallState fallState { get; private set; }
-
     public Player_WallSlideState wallSlideState { get; private set; }
     public Player_WallJumpState wallJumpState { get; private set; }
     public Player_DashState dashState { get; private set; }
     public Player_BasicAttackState basicAttackState { get; private set; }
     public Player_BaldoState baldoState { get; private set; }
-
     public Player_CounterAttackState counterAttackState { get; private set; }
     #endregion
 
@@ -31,7 +28,6 @@ public class Player : Entity
     public float moveSpeed;
     public float jumpForce = 5;
     public Vector2 wallJumpForce;
-
     [Range(0, 1)]
     public float inAirMoveMultiPlier = .7f;
     [Range(0, 1)]
@@ -40,11 +36,8 @@ public class Player : Entity
     public float dashDuration = .25f;
     public float dashSpeed = 20;
     public float dashCooldown = 1f;
-    public float lastDashTime { get; private set; }
-<<<<<<< HEAD
-    public bool hasDashedInAir { get; set; }
-=======
->>>>>>> 9ae53d3e43262b52c73f1c055ed979fa1d2f01e0
+    public float dashCooldownTimer { get; private set; }
+    public bool isTouchingWall { get; private set; }
     public Vector2 moveInput { get; private set; }
 
     [Header("Defensive details")]
@@ -54,13 +47,10 @@ public class Player : Entity
     protected override void Awake()
     {
         base.Awake();
-
         if (GetComponent<Entity_VFX>() == null)
             gameObject.AddComponent<Entity_VFX>();
-
         input = new PlayerInputSet();
         skillManager = GetComponent<Player_SkillManager>();
-
         idleState = new Player_IdleState(this, stateMachine, "idle");
         moveState = new Player_MoveState(this, stateMachine, "move");
         jumpState = new Player_JumpState(this, stateMachine, "jumpfall");
@@ -79,34 +69,53 @@ public class Player : Entity
         stateMachine.Initialize(idleState);
     }
 
+    protected override void Update()
+    {
+        base.Update();
+        if (dashCooldownTimer > 0)
+            dashCooldownTimer -= Time.deltaTime;
+    }
+
     private void OnEnable()
     {
         input.Enable();
-
         input.Player.Movement.performed += ctx => moveInput = ctx.ReadValue<Vector2>();
         input.Player.Movement.canceled += ctx => moveInput = Vector2.zero;
     }
 
     private void OnDisable()
     {
-        if(input != null)
+        if (input != null)
             input.Disable();
     }
 
     public override void EntityDeath()
     {
         base.onEntityDeath();
-
         stateMachine.ChangeState(new Player_DeadState(this, stateMachine, "die"));
     }
-    
+
     public bool CanDash()
     {
-        return Time.time >= lastDashTime + dashCooldown;
+        if (dashCooldownTimer > 0)
+            return false;
+        return true;
     }
 
-    public void SetLastDashTime()
+    public void StartDashCooldown()
     {
-        lastDashTime = Time.time;
+        dashCooldownTimer = dashCooldown;
+    }
+
+    private void OnCollisionEnter2D(Collision2D other)
+    {
+        if (other.gameObject.CompareTag("Wall"))
+            isTouchingWall = true;
+    }
+
+    private void OnCollisionExit2D(Collision2D other)
+    {
+        if (other.gameObject.CompareTag("Wall"))
+            isTouchingWall = false;
     }
 }

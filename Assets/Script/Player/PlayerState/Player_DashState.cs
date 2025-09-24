@@ -13,7 +13,7 @@ public class Player_DashState : PlayerState
     {
         base.Enter();
 
-        player.SetLastDashTime();
+        player.StartDashCooldown();
 
         dashDir = player.facingDir;
         stateTimer = player.dashDuration;
