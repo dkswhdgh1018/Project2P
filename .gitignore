@@ -22,4 +22,5 @@
 *.mdb.meta
 *.opendb.meta
 *.VC.db.meta
+*.asset.meta
 
